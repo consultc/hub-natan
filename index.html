@@ -117,6 +117,9 @@ main{padding:34px clamp(18px,4vw,48px) 60px;max-width:1240px;width:100%}
 .fase{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--borda);border-bottom:1px solid var(--borda);background:var(--bege)}
 .fase>div{padding:14px 24px;border-right:1px solid var(--borda)}
 .fase>div:last-child{border-right:0}
+.resumo-caso{padding:16px 24px;font-size:14px;line-height:1.6;border-bottom:1px solid var(--borda);background:#fff}
+.resumo-caso b{color:var(--verde)}
+.painel.rolagem{max-height:440px;overflow:auto}
 .fase .rotulo{font-size:10px;color:var(--cinza);letter-spacing:.14em}
 .fase .v{font-family:var(--serif);font-weight:700;color:var(--verde);font-size:16px;margin-top:3px;line-height:1.3}
 .fase .l{font-size:12px;color:var(--cinza)}
@@ -212,6 +215,7 @@ footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--borda);displa
       <a href="#/inicio" data-rota="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Início</a>
       <div class="grupo">Consultas</div>
       <a href="#/processos" data-rota="processos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>Processos RFB<span class="contador oculto" id="ctPend"></span></a>
+      <a href="#/sei" data-rota="sei"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V10M19 21V10M9 21v-7h6v7M2 10l10-6 10 6"/></svg>Processos SEI-RJ</a>
       <div class="grupo">Rotinas</div>
       <a href="#/automacoes" data-rota="automacoes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Automações</a>
       <a href="#/como-funciona" data-rota="como-funciona"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg>Como funciona</a>
@@ -263,7 +267,7 @@ const dataBR=s=>{const m=String(s||'').match(/(\d{2})\/(\d{2})\/(\d{4})/);return
 const hoje=()=>{const d=new Date();d.setHours(0,0,0,0);return d;};
 const dias=(a,b)=>Math.round((b-a)/864e5);
 const cnpjFmt=c=>String(c).replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/,'$1.$2.$3/$4-$5');
-const titulo=s=>String(s||'').toLowerCase().replace(/(^|\s|\/|-)(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()).replace(/\b(Da|De|Do|Das|Dos|E|Para)\b/g,w=>w.toLowerCase()).replace(/\b(Ltda|Sp|Rj|Drj|Carf|Rfb)\b/gi,w=>w.toUpperCase());
+const titulo=s=>String(s||'').toLowerCase().replace(/(^|\s|\/|-)(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()).replace(/\b(Da|De|Do|Das|Dos|E|Para)\b/g,w=>w.toLowerCase()).replace(/\b(Ltda|Sp|Rj|Drj|Carf|Rfb|Vr|Epp|Me|Eireli)\b/gi,w=>w.toUpperCase());
 function unidade(loc){
   const s=String(loc||'').replace(/\s+/g,' ').trim();
   let m=s.match(/^DJ\s+(?:CEGEP\s+)?(.+?)\s+([A-Z]{2})$/);
@@ -323,6 +327,10 @@ function intimacoesPendentesTodas(){
   return r;
 }
 
+function seiTodos(){return (DADOS.sei?.processos||[]).filter(s=>s.ultimaConsulta?.processo);}
+const seiAlerta=s=>/ATENÇÃO|IMPORTANTE|FALHA/i.test((s.historico||[]).slice(-1)[0]?.resultado||'');
+const nomeUn=(s,sig)=>s.ultimaConsulta?.unidades?.[sig]||sig;
+
 /* ---------- Telas ---------- */
 const ICON={
   doc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>',
@@ -340,7 +348,7 @@ function telaInicio(){
   const pend=intimacoesPendentesTodas();
   const autos=DADOS.automacoes||[];
   const ativas=autos.filter(a=>a.ativa);
-  const ultimas=(DADOS.eprocesso?.empresas||[]).map(e=>e.ultimaConsulta?.consultadoEm).filter(Boolean).sort().reverse();
+  const ultimas=[...(DADOS.eprocesso?.empresas||[]),...seiTodos()].map(e=>e.ultimaConsulta?.consultadoEm).filter(Boolean).sort((a,b)=>dataBR(b)-dataBR(a)||b.localeCompare(a));
   const prox=ativas.map(a=>proximaRodada(a.cron)).filter(Boolean).sort((a,b)=>a-b)[0];
   const alertas=[];
   for(const x of pend){const f=dataBR(x.fim);const n=f?dias(hoje(),f):null;
@@ -349,12 +357,16 @@ function telaInicio(){
     const mov=x.movs[0];
     if(mov) alertas.push(`<div class="faixa"><div><b>${esc(x.p.num)} · ${esc(fase(mov.atv))}</b><p>${esc(unidade(x.p.loc).nome)}${unidade(x.p.loc).onde?' · '+esc(unidade(x.p.loc).onde):''} — última movimentação em ${esc(mov.data)}.</p></div></div>`);
   }
+  for(const s of seiTodos()){
+    const c=s.ultimaConsulta, a=(c.andamentos||[])[0], ult=(s.historico||[]).slice(-1)[0];
+    alertas.push(`<div class="faixa ${seiAlerta(s)?'ruim':''}"><div><b>${esc(s.processo)} · SEI-RJ</b><p>${esc(nomeUn(s,c.unidadeAtual))}${a?' — desde '+esc(a.dataHora.slice(0,10)):''}.${ult?' Última conferência: '+esc(ult.resultado)+'.':''}</p></div></div>`);
+  }
   if(!pend.length) alertas.unshift(`<div class="faixa bom"><div><b>Nenhuma intimação esperando você</b><p>Todas as intimações e comunicados dos processos monitorados já tiveram ciência e resposta.</p></div></div>`);
   return `
   <div class="topo"><div><div class="rotulo">Painel pessoal</div><h1>${saudacao()}, Natan</h1><div class="sub">O que as suas automações conferiram por você.</div></div>
     <div class="selo-atual">Atualizado em <b>${esc(DADOS.geradoEm)}</b></div></div>
   <div class="grade g4">
-    <div class="cartao kpi"><div class="rotulo">Processos monitorados</div><div class="valor">${procs.length}</div><div class="legenda">${(DADOS.eprocesso?.empresas||[]).length} empresa(s) no e-Processo</div></div>
+    <div class="cartao kpi"><div class="rotulo">Processos monitorados</div><div class="valor">${procs.length+seiTodos().length}</div><div class="legenda">${procs.length} no e-Processo · ${seiTodos().length} no SEI-RJ</div></div>
     <div class="cartao kpi ${pend.length?'alerta':''}"><div class="rotulo">Intimações pendentes</div><div class="valor">${pend.length}</div><div class="legenda">${pend.length?'exigem sua decisão':'nada esperando ciência'}</div></div>
     <div class="cartao kpi"><div class="rotulo">Última conferência</div><div class="valor data">${esc((ultimas[0]||'—').split(',')[0])}</div><div class="legenda">${esc((ultimas[0]||'').split(',')[1]||'')}</div></div>
     <div class="cartao kpi"><div class="rotulo">Próxima rodada</div><div class="valor data">${prox?prox.toLocaleDateString('pt-BR'):'—'}</div><div class="legenda">${prox?prox.toLocaleDateString('pt-BR',{weekday:'long'})+', '+prox.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):''}</div></div>
@@ -437,6 +449,56 @@ function cartaoProcesso(x,idx){
   </article>`;
 }
 
+function telaSei(){
+  const lista=seiTodos();
+  return `
+  <div class="topo"><div><div class="rotulo">Consulta · Secretaria de Fazenda do RJ</div><h1>Processos SEI-RJ</h1><div class="sub">Processos do SEI-RJ conferidos toda semana pela consulta pública, sem login e sem abrir documentos.</div></div>
+    <div class="selo-atual"><b>${lista.length}</b> processo(s) monitorado(s)</div></div>
+  <div class="grade">${lista.map(cartaoSei).join('')||'<div class="cartao vazio">Nenhum processo SEI monitorado ainda.</div>'}</div>
+  ${lista.map(s=>`<div class="secao"><div class="cab"><h2>Conferências · ${esc(s.processo)}</h2><span class="selo-atual">${esc(s.agenda||'')}</span></div>
+    <div class="cartao" style="padding:0;overflow:hidden"><table><thead><tr><th style="width:190px">Quando</th><th>O que a conferência encontrou</th></tr></thead><tbody>
+    ${(s.historico||[]).slice().reverse().map(h=>`<tr><td>${esc(h.data)}</td><td>${esc(h.resultado)}</td></tr>`).join('')||'<tr><td colspan="2" class="vazio">Ainda sem conferências registradas.</td></tr>'}
+    </tbody></table></div></div>`).join('')}
+  ${rodape()}`;
+}
+function cartaoSei(s){
+  const c=s.ultimaConsulta, ands=c.andamentos||[], docs=c.documentos||[], a=ands[0];
+  const id='s'+String(s.processo).replace(/\D/g,'');
+  const desde=a&&dataBR(a.dataHora)?dias(dataBR(a.dataHora),hoje()):null;
+  return `<article class="cartao processo" id="${id}">
+    <div class="cabeca">
+      <div><div class="rotulo">${esc(s.orgao||'SEI-RJ')}</div>
+        <div class="num">${esc(s.processo)}</div>
+        <div class="empresa">${esc(titulo(s.empresa))}</div>
+        <div class="meta">CNPJ ${esc(cnpjFmt(s.cnpj))} · ${esc(c.tipo||s.assunto)} · gerado em ${esc(c.dataGeracao||'—')}${c.interessados?' · nº '+esc(c.interessados):''}</div></div>
+      <div>${seiAlerta(s)?'<span class="pilula ruim">Novidade importante</span>':'<span class="pilula ok">Sem novidade importante</span>'}</div>
+    </div>
+    <div class="fase">
+      <div><div class="rotulo">Onde está</div><div class="v">${esc(nomeUn(s,c.unidadeAtual))}</div><div class="l">${esc(c.unidadeAtual||'')}</div></div>
+      <div><div class="rotulo">Último andamento</div><div class="v">${esc(a?.descricao||'—')}</div><div class="l">${esc(a?.dataHora||'')}</div></div>
+      <div><div class="rotulo">Parado há</div><div class="v">${desde!=null?desde+' dias':'—'}</div><div class="l">${ands.length} andamentos · ${docs.length} documentos</div></div>
+    </div>
+    ${s.resumo?`<div class="resumo-caso"><b>Resumo do caso.</b> ${esc(s.resumo)}</div>`:''}
+    <div class="abas" role="tablist">
+      <button class="ativo" data-aba="mov" data-p="${id}">Andamentos<span class="n">${ands.length}</span></button>
+      <button data-aba="doc" data-p="${id}">Documentos<span class="n">${docs.length}</span></button>
+    </div>
+    <div class="painel rolagem" data-painel="mov">
+      <ol class="linha-tempo">${ands.map(m=>`<li><div class="d">${esc(m.dataHora)}</div><div class="t">${esc(m.descricao)}</div><div class="x">${esc(nomeUn(s,m.unidade))}</div></li>`).join('')||'<li class="vazio">Sem andamentos.</li>'}</ol>
+    </div>
+    <div class="painel rolagem oculto" data-painel="doc">
+      <table><thead><tr><th>Data</th><th>Documento</th><th>Número</th><th>Unidade</th></tr></thead><tbody>
+      ${docs.slice().reverse().map(d=>`<tr><td>${esc(d.data)}</td><td>${esc(d.tipo)}</td><td>${esc(d.numero)}</td><td>${esc(nomeUn(s,d.unidade))}</td></tr>`).join('')}
+      </tbody></table>
+    </div>
+    <div class="aviso-ciencia">${ICON.escudo}<span>${c.acessoRestrito?'Processo de acesso restrito: a consulta pública mostra só a lista de documentos e andamentos, não o conteúdo. ':''}A conferência só lê a página pública; não entra como usuário externo nem dá ciência de nada. Conferido em ${esc(c.consultadoEm||'—')}.</span></div>
+    <div class="acoes">
+      ${s.link?`<a class="link-botao" href="${esc(s.link)}" target="_blank" rel="noopener noreferrer">${ICON.externo}Abrir no SEI-RJ</a>`:''}
+      <a class="link-botao" href="https://sei.rj.gov.br/sei/modulos/pesquisa/md_pesq_processo_pesquisar.php?acao_externa=protocolo_pesquisar&acao_origem_externa=protocolo_pesquisar&id_orgao_acesso_externo=6" target="_blank" rel="noopener">${ICON.externo}Nova pesquisa no SEI-RJ</a>
+    </div>
+  </article>`;
+}
+
 function telaAutomacoes(){
   const autos=DADOS.automacoes||[];
   return `
@@ -444,7 +506,7 @@ function telaAutomacoes(){
     <div class="selo-atual"><b>${autos.filter(a=>a.ativa).length}</b> ativa(s) de ${autos.length}</div></div>
   <div class="grade">${autos.map(a=>{const pr=a.ativa?proximaRodada(a.cron):null;return `
     <div class="cartao auto">
-      <div class="icone">${a.modulo==='processos'?ICON.doc:ICON.relogio}</div>
+      <div class="icone">${a.modulo==='processos'||a.modulo==='sei'?ICON.doc:ICON.relogio}</div>
       <div><h3>${esc(a.titulo)}</h3><p>${esc(a.descricao)}</p>
         <dl>
           <div><dt>Quando</dt><dd>${esc(a.agenda)}</dd></div>
@@ -453,6 +515,7 @@ function telaAutomacoes(){
           ${a.modelo?`<div><dt>Modelo</dt><dd>${esc(a.modelo)}</dd></div>`:''}
         </dl>
         ${a.modulo==='processos'?'<p style="margin-top:12px"><a class="link-botao" href="#/processos">Ver Processos RFB</a></p>':''}
+        ${a.modulo==='sei'?'<p style="margin-top:12px"><a class="link-botao" href="#/sei">Ver Processos SEI-RJ</a></p>':''}
       </div>
       <span class="pilula ${a.ativa?'ok':'pausa'}">${a.ativa?'Ativa':'Pausada'}</span>
     </div>`;}).join('')}</div>
@@ -472,6 +535,13 @@ function telaComo(){
         <li><span>Lê, no e-Processo, a lista de processos, movimentações, intimações e juntadas. <b>Não abre nenhum documento.</b></span></li>
         <li><span>Compara com a semana anterior, grava o histórico e avisa no computador se houver novidade.</span></li>
         <li><span>Cifra os dados e atualiza este Hub.</span></li>
+      </ol>
+      <h2 style="font-size:19px;margin:22px 0 14px">Monitoramento SEI-RJ</h2>
+      <ol class="roteiro">
+        <li><span>A pesquisa pública do SEI-RJ tem captcha, mas o resultado gera um <b>link direto</b> do processo, que abre sem captcha e sem login.</span></li>
+        <li><span>Toda segunda a rotina lê esse link, sem navegador, e guarda a lista de documentos e andamentos.</span></li>
+        <li><span>Compara com a semana anterior e avisa se entrou intimação, decisão, documento novo ou se o processo mudou de unidade.</span></li>
+        <li><span>Se o SEI trocar o link, a rotina avisa; aí basta refazer a pesquisa uma vez e colar o link novo.</span></li>
       </ol></div>
     <div class="grade">
       <div class="cartao"><h2 style="font-size:19px;margin-bottom:8px">Segurança dos dados</h2>
@@ -485,7 +555,7 @@ function telaComo(){
 }
 
 /* ---------- Roteador ---------- */
-const ROTAS={inicio:telaInicio,processos:telaProcessos,automacoes:telaAutomacoes,'como-funciona':telaComo};
+const ROTAS={inicio:telaInicio,processos:telaProcessos,sei:telaSei,automacoes:telaAutomacoes,'como-funciona':telaComo};
 function desenhar(){
   const r=(location.hash.replace(/^#\/?/,'')||'inicio');
   const f=ROTAS[r]||telaInicio;
