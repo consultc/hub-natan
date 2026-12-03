@@ -348,9 +348,7 @@ function seiTodos(){
 const REPO='consultc/hub-natan';
 const botaoRemover=(id,nome)=>`<button type="button" class="link-botao remover" data-remover="${esc(id)}" data-nome="${esc(nome)}">Remover monitoramento</button>`;
 function pedirRemocao(id,nome){
-  if(!confirm('Parar de monitorar '+nome+'?
-
-Vai abrir o GitHub com o pedido pronto: clique em "Create" para confirmar. Em 1 a 2 minutos o robô tira o monitoramento e o Hub atualiza. Só vale se você estiver logado na conta consultc.'))return;
+  if(!confirm('Parar de monitorar '+nome+'?\n\nVai abrir o GitHub com o pedido pronto: clique em "Create" para confirmar. Em 1 a 2 minutos o robô tira o monitoramento e o Hub atualiza. Só vale se você estiver logado na conta consultc.'))return;
   const corpo='Pedido feito pelo botão "Remover monitoramento" do Hub do Natan. Clique em Create para confirmar.';
   window.open(`https://github.com/${REPO}/issues/new?title=${encodeURIComponent('Remover monitoramento '+id)}&body=${encodeURIComponent(corpo)}`,'_blank','noopener');
 }
