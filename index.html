@@ -229,7 +229,10 @@ footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--borda);displa
 
 <script>
 "use strict";
-/* ---------- Cofre: PBKDF2-SHA256 + AES-256-GCM (mesmo esquema dos painéis C&S) ---------- */
+/* ---------- Cofre: PBKDF2-SHA256 + AES-256-GCM (mesmo esquema dos painéis C&S) ----------
+   A chave derivada fica guardada no aparelho ("Lembrar"): a senha é digitada uma vez só.
+   O publicar.py mantém o mesmo salt enquanto a senha não muda, então a chave guardada continua valendo
+   depois de cada atualização semanal. */
 const CHAVE_LS='hub-natan-chave';
 const un64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const em64=b=>btoa(String.fromCharCode(...b));
@@ -247,7 +250,7 @@ async function abrir(pack,senha,lembrar){
   const k=await crypto.subtle.importKey('raw',bruta,'AES-GCM',false,['decrypt']);
   let plano;
   try{plano=await crypto.subtle.decrypt({name:'AES-GCM',iv:un64(pack.iv)},k,un64(pack.data));}
-  catch(e){localStorage.removeItem(CHAVE_LS);sessionStorage.removeItem(CHAVE_LS);throw Error('Senha incorreta.');}
+  catch(e){localStorage.removeItem(CHAVE_LS);sessionStorage.removeItem(CHAVE_LS);throw Error(senha?'Senha incorreta.':'');}
   if(senha){const v=JSON.stringify({salt:pack.salt,key:em64(bruta)});(lembrar?localStorage:sessionStorage).setItem(CHAVE_LS,v);}
   return JSON.parse(new TextDecoder().decode(plano));
 }
@@ -472,7 +475,7 @@ function telaComo(){
       </ol></div>
     <div class="grade">
       <div class="cartao"><h2 style="font-size:19px;margin-bottom:8px">Segurança dos dados</h2>
-        <p style="margin:0;font-size:13.5px">O site é público, mas os dados não: ficam cifrados (AES-256) e só abrem com a senha do Hub. A chave pode ficar lembrada neste aparelho, e "Sair deste aparelho" apaga essa chave.</p></div>
+        <p style="margin:0;font-size:13.5px">O site é público, mas os dados não: ficam cifrados (AES-256) e só abrem com a senha do Hub. Você digita a senha uma vez em cada aparelho e depois ele abre direto. "Sair deste aparelho" apaga a chave guardada.</p></div>
       <div class="cartao"><h2 style="font-size:19px;margin-bottom:8px">Por que não abrir a intimação</h2>
         <p style="margin:0;font-size:13.5px">No processo administrativo, a ciência da intimação eletrônica acontece quando o documento é aberto ou, se ninguém abrir, 15 dias depois de ficar disponível. Por isso o Hub mostra só a data e a situação, e a decisão de dar ciência fica com você.</p></div>
       <div class="cartao"><h2 style="font-size:19px;margin-bottom:8px">Para monitorar outra empresa</h2>
