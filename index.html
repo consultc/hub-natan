@@ -516,7 +516,7 @@ function cartaoSei(s){
       ${docs.slice().reverse().map(d=>`<tr><td>${esc(d.data)}</td><td>${esc(d.tipo)}</td><td>${esc(d.numero)}</td><td>${esc(nomeUn(s,d.unidade))}</td></tr>`).join('')}
       </tbody></table>
     </div>
-    <div class="aviso-ciencia">${ICON.escudo}<span>${c.acessoRestrito?'Processo de acesso restrito: a consulta pública mostra só a lista de documentos e andamentos, não o conteúdo. ':''}A conferência só lê a página pública; não entra como usuário externo nem dá ciência de nada. ${s.nuvem?'Roda na nuvem (GitHub), mesmo com o PC desligado · '+esc(s.agenda||''):'Roda no seu PC'}. Conferido em ${esc(c.consultadoEm||'—')}.</span></div>
+    <div class="aviso-ciencia">${ICON.escudo}<span>${c.acessoRestrito?'Processo de acesso restrito: a consulta pública mostra só a lista de documentos e andamentos, não o conteúdo. ':''}A conferência só lê a página pública; não entra como usuário externo nem dá ciência de nada. ${esc(s.agenda||'')}. Conferido em ${esc(c.consultadoEm||'—')}.</span></div>
     <div class="acoes">
       ${s.link?`<a class="link-botao" href="${esc(s.link)}" target="_blank" rel="noopener noreferrer">${ICON.externo}Abrir no SEI-RJ</a>`:''}
       <a class="link-botao" href="https://sei.rj.gov.br/sei/modulos/pesquisa/md_pesq_processo_pesquisar.php?acao_externa=protocolo_pesquisar&acao_origem_externa=protocolo_pesquisar&id_orgao_acesso_externo=6" target="_blank" rel="noopener">${ICON.externo}Nova pesquisa no SEI-RJ</a>
