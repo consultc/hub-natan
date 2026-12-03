@@ -1,8 +1,10 @@
 name: Consulta SEI-RJ (nuvem)
 
-# Horário automático DESLIGADO em 03/12/2026: o SEI-RJ não responde aos servidores do GitHub (EUA).
-# Para religar quando houver saída pelo Brasil: schedule -> cron "30 20 * * 1-5" (17:30 de Brasília).
+# Seg a sex às 17:30 de Brasília (20:30 UTC). O GitHub pode atrasar alguns minutos.
+# O SEI-RJ não responde aos servidores do GitHub (EUA): a página vem pela ponte em São Paulo (SEI_PONTE).
 on:
+  schedule:
+    - cron: "30 20 * * 1-5"
   workflow_dispatch:
   issues:
     types: [opened]
@@ -30,6 +32,7 @@ jobs:
       - id: rodar
         env:
           HUB_SENHA: ${{ secrets.HUB_SENHA }}
+          SEI_PONTE: https://southamerica-east1-gen-lang-client-0890663488.cloudfunctions.net/sei-ponte
           MODO: ${{ github.event_name == 'workflow_dispatch' && '--todos' || '' }}
         run: python nuvem/sei_nuvem.py rodar $MODO
       - name: Gravar no Hub

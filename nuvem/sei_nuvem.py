@@ -10,7 +10,7 @@ Comandos (rodar na raiz do repositório):
   python nuvem/sei_nuvem.py adicionar <arq.json>  inclui monitor(es) a partir de um JSON (uso local)
   python nuvem/sei_nuvem.py ativo <id>            imprime ATIVO ou REMOVIDO
 """
-import base64, datetime as dt, html, json, os, re, secrets, sys, urllib.request
+import base64, datetime as dt, html, json, os, re, secrets, sys, urllib.parse, urllib.request
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
@@ -67,8 +67,12 @@ def linhas_tabela(pagina, tid):
 
 
 def consultar(link):
-    req = urllib.request.Request(link, headers={"User-Agent": "Mozilla/5.0 (Hub do Natan; consulta SEI)"})
-    with urllib.request.urlopen(req, timeout=60) as r:
+    # O SEI-RJ não responde a servidores fora do Brasil: na nuvem, a página vem pela ponte em São Paulo
+    # (Google Cloud, função sei-ponte). No PC, SEI_PONTE fica vazio e o link é aberto direto.
+    ponte = os.environ.get("SEI_PONTE", "").strip()
+    url = f"{ponte}?u={urllib.parse.quote(link, safe='')}" if ponte else link
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Hub do Natan; consulta SEI)"})
+    with urllib.request.urlopen(req, timeout=90) as r:
         pagina = r.read().decode("iso-8859-1", errors="replace")
     cab = {c[0].rstrip(":"): c[1] for c in linhas_tabela(pagina, "tblCabecalho") if len(c) >= 2 and c[0].endswith(":")}
     if not cab.get("Processo"):
