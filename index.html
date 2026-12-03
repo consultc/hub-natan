@@ -119,6 +119,8 @@ main{padding:34px clamp(18px,4vw,48px) 60px;max-width:1240px;width:100%}
 .fase>div:last-child{border-right:0}
 .resumo-caso{padding:16px 24px;font-size:14px;line-height:1.6;border-bottom:1px solid var(--borda);background:#fff}
 .resumo-caso b{color:var(--verde)}
+.link-botao.remover{background:transparent;color:var(--terracota);border-color:currentColor;cursor:pointer;font:inherit}
+.acoes .link-botao.remover{margin-left:auto}
 .painel.rolagem{max-height:440px;overflow:auto}
 .fase .rotulo{font-size:10px;color:var(--cinza);letter-spacing:.14em}
 .fase .v{font-family:var(--serif);font-weight:700;color:var(--verde);font-size:16px;margin-top:3px;line-height:1.3}
@@ -240,7 +242,7 @@ footer{margin-top:46px;padding-top:18px;border-top:1px solid var(--borda);displa
 const CHAVE_LS='hub-natan-chave';
 const un64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const em64=b=>btoa(String.fromCharCode(...b));
-let DADOS=null;
+let DADOS=null, CHAVE=null;
 
 async function abrir(pack,senha,lembrar){
   let bruta;
@@ -256,7 +258,18 @@ async function abrir(pack,senha,lembrar){
   try{plano=await crypto.subtle.decrypt({name:'AES-GCM',iv:un64(pack.iv)},k,un64(pack.data));}
   catch(e){localStorage.removeItem(CHAVE_LS);sessionStorage.removeItem(CHAVE_LS);throw Error(senha?'Senha incorreta.':'');}
   if(senha){const v=JSON.stringify({salt:pack.salt,key:em64(bruta)});(lembrar?localStorage:sessionStorage).setItem(CHAVE_LS,v);}
+  CHAVE=bruta;
   return JSON.parse(new TextDecoder().decode(plano));
+}
+/* nuvem.json: gravado pelo GitHub Actions (consultas SEI com o PC desligado), mesma chave do dados.json */
+async function carregarNuvem(){
+  try{const r=await fetch('nuvem.json?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const p=await r.json();
+    const k=await crypto.subtle.importKey('raw',CHAVE,'AES-GCM',false,['decrypt']);
+    DADOS.nuvem=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un64(p.iv)},k,un64(p.data))));
+  }catch(e){console.warn('nuvem.json',e);}
+  const fora=new Set((DADOS.nuvem?.removidos||[]).map(r=>r.id));
+  if(DADOS.eprocesso) DADOS.eprocesso.empresas=(DADOS.eprocesso.empresas||[]).filter(e=>!fora.has(e.id));
+  if(DADOS.sei) DADOS.sei.processos=(DADOS.sei.processos||[]).filter(s=>!fora.has(s.id));
 }
 async function pacote(){const r=await fetch('dados.json?v='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('Não consegui baixar os dados ('+r.status+').');return r.json();}
 
@@ -327,7 +340,20 @@ function intimacoesPendentesTodas(){
   return r;
 }
 
-function seiTodos(){return (DADOS.sei?.processos||[]).filter(s=>s.ultimaConsulta?.processo);}
+function seiTodos(){
+  const n=DADOS.nuvem||{}, fora=new Set((n.removidos||[]).map(r=>r.id));
+  const nuv=(n.monitores||[]).filter(m=>m.ativo!==false&&!fora.has(m.id)).map(m=>({...m,nuvem:true,ultimaConsulta:(n.estado||{})[m.id]||{},historico:(n.historico||{})[m.id]||[]}));
+  return [...(DADOS.sei?.processos||[]),...nuv].filter(s=>s.ultimaConsulta?.processo);
+}
+const REPO='consultc/hub-natan';
+const botaoRemover=(id,nome)=>`<button type="button" class="link-botao remover" data-remover="${esc(id)}" data-nome="${esc(nome)}">Remover monitoramento</button>`;
+function pedirRemocao(id,nome){
+  if(!confirm('Parar de monitorar '+nome+'?
+
+Vai abrir o GitHub com o pedido pronto: clique em "Create" para confirmar. Em 1 a 2 minutos o robô tira o monitoramento e o Hub atualiza. Só vale se você estiver logado na conta consultc.'))return;
+  const corpo='Pedido feito pelo botão "Remover monitoramento" do Hub do Natan. Clique em Create para confirmar.';
+  window.open(`https://github.com/${REPO}/issues/new?title=${encodeURIComponent('Remover monitoramento '+id)}&body=${encodeURIComponent(corpo)}`,'_blank','noopener');
+}
 const seiAlerta=s=>/ATENÇÃO|IMPORTANTE|FALHA/i.test((s.historico||[]).slice(-1)[0]?.resultado||'');
 const nomeUn=(s,sig)=>s.ultimaConsulta?.unidades?.[sig]||sig;
 
@@ -445,6 +471,7 @@ function cartaoProcesso(x,idx){
     <div class="acoes">
       <a class="link-botao" href="https://cav.receita.fazenda.gov.br/ecac/" target="_blank" rel="noopener">${ICON.externo}Abrir o e-CAC</a>
       <a class="link-botao" href="https://eprocesso.cav.receita.fazenda.gov.br/eprocessocontribuinte/" target="_blank" rel="noopener">${ICON.externo}Abrir o e-Processo</a>
+      ${botaoRemover(e.id,titulo(e.nome))}
     </div>
   </article>`;
 }
@@ -491,16 +518,17 @@ function cartaoSei(s){
       ${docs.slice().reverse().map(d=>`<tr><td>${esc(d.data)}</td><td>${esc(d.tipo)}</td><td>${esc(d.numero)}</td><td>${esc(nomeUn(s,d.unidade))}</td></tr>`).join('')}
       </tbody></table>
     </div>
-    <div class="aviso-ciencia">${ICON.escudo}<span>${c.acessoRestrito?'Processo de acesso restrito: a consulta pública mostra só a lista de documentos e andamentos, não o conteúdo. ':''}A conferência só lê a página pública; não entra como usuário externo nem dá ciência de nada. Conferido em ${esc(c.consultadoEm||'—')}.</span></div>
+    <div class="aviso-ciencia">${ICON.escudo}<span>${c.acessoRestrito?'Processo de acesso restrito: a consulta pública mostra só a lista de documentos e andamentos, não o conteúdo. ':''}A conferência só lê a página pública; não entra como usuário externo nem dá ciência de nada. ${s.nuvem?'Roda na nuvem (GitHub), mesmo com o PC desligado · '+esc(s.agenda||''):'Roda no seu PC'}. Conferido em ${esc(c.consultadoEm||'—')}.</span></div>
     <div class="acoes">
       ${s.link?`<a class="link-botao" href="${esc(s.link)}" target="_blank" rel="noopener noreferrer">${ICON.externo}Abrir no SEI-RJ</a>`:''}
       <a class="link-botao" href="https://sei.rj.gov.br/sei/modulos/pesquisa/md_pesq_processo_pesquisar.php?acao_externa=protocolo_pesquisar&acao_origem_externa=protocolo_pesquisar&id_orgao_acesso_externo=6" target="_blank" rel="noopener">${ICON.externo}Nova pesquisa no SEI-RJ</a>
+      ${s.id?botaoRemover(s.id,s.processo):''}
     </div>
   </article>`;
 }
 
 function telaAutomacoes(){
-  const autos=DADOS.automacoes||[];
+  const autos=(DADOS.automacoes||[]).map(a=>a.modulo==='sei'&&DADOS.nuvem?.atualizadoEm?{...a,ultimaExecucao:DADOS.nuvem.atualizadoEm.slice(0,17)}:a);
   return `
   <div class="topo"><div><div class="rotulo">Rotinas</div><h1>Automações</h1><div class="sub">O que roda sozinho no seu computador, quando e com qual modelo.</div></div>
     <div class="selo-atual"><b>${autos.filter(a=>a.ativa).length}</b> ativa(s) de ${autos.length}</div></div>
@@ -569,6 +597,7 @@ function ligar(){
   const b=$('#buscaProc');
   if(b) b.addEventListener('input',()=>{buscaProc=b.value;const pos=b.selectionStart;$('#listaProc').innerHTML=processosTodos().map(cartaoProcesso).join('')||'<div class="cartao vazio">Nada encontrado.</div>';ligarAbas();});
   document.querySelectorAll('.filtros button').forEach(bt=>bt.addEventListener('click',()=>{filtroProc=bt.dataset.f;desenhar();}));
+  document.querySelectorAll('[data-remover]').forEach(bt=>bt.onclick=()=>pedirRemocao(bt.dataset.remover,bt.dataset.nome));
   ligarAbas();
 }
 function ligarAbas(){
@@ -578,7 +607,8 @@ function ligarAbas(){
     art.querySelectorAll('[data-painel]').forEach(pn=>pn.classList.toggle('oculto',pn.dataset.painel!==bt.dataset.aba));
   });
 }
-function entrarNoApp(){
+async function entrarNoApp(){
+  await carregarNuvem();
   $('#entrada').classList.add('oculto');$('#app').classList.remove('oculto');
   const pend=intimacoesPendentesTodas().length;const ct=$('#ctPend');
   if(pend){ct.textContent=pend;ct.classList.remove('oculto');}

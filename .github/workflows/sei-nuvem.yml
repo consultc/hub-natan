@@ -1,0 +1,84 @@
+name: Consulta SEI-RJ (nuvem)
+
+# Seg a sex às 17:30 de Brasília (20:30 UTC). O GitHub pode atrasar alguns minutos.
+on:
+  schedule:
+    - cron: "30 20 * * 1-5"
+  workflow_dispatch:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+  pages: write
+
+concurrency:
+  group: hub-nuvem
+  cancel-in-progress: false
+
+jobs:
+  consulta:
+    if: github.event_name != 'issues'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet cryptography
+      - id: rodar
+        env:
+          HUB_SENHA: ${{ secrets.HUB_SENHA }}
+          MODO: ${{ github.event_name == 'workflow_dispatch' && '--todos' || '' }}
+        run: python nuvem/sei_nuvem.py rodar $MODO
+      - name: Gravar no Hub
+        run: |
+          git config user.name "Hub do Natan (nuvem)"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add nuvem.json
+          git commit -m "Consulta SEI na nuvem $(TZ=America/Sao_Paulo date +'%d/%m/%Y %H:%M')" || exit 0
+          for i in 1 2 3; do git pull --rebase origin main && git push && break; sleep 15; done
+      - name: Atualizar o site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
+      - name: Avisar (issue sem dados do processo)
+        if: steps.rodar.outputs.aviso != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITULO: ${{ steps.rodar.outputs.aviso }}
+        run: gh issue create --repo "${{ github.repository }}" --title "$TITULO" --body "Abra o Hub para ver o que mudou: https://consultc.github.io/hub-natan/#/sei"
+
+  remover:
+    # Só aceita pedido aberto pela conta dona do repositório (o botão "Remover monitoramento" do Hub).
+    if: github.event_name == 'issues' && github.event.issue.user.login == github.repository_owner && startsWith(github.event.issue.title, 'Remover monitoramento ')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet cryptography
+      - id: remover
+        env:
+          HUB_SENHA: ${{ secrets.HUB_SENHA }}
+          TITULO: ${{ github.event.issue.title }}
+          QUEM: ${{ github.event.issue.user.login }}
+        run: python nuvem/sei_nuvem.py remover "${TITULO#Remover monitoramento }" "$QUEM"
+      - name: Gravar no Hub
+        run: |
+          git config user.name "Hub do Natan (nuvem)"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add nuvem.json
+          git commit -m "Remove monitoramento pelo Hub" || exit 0
+          for i in 1 2 3; do git pull --rebase origin main && git push && break; sleep 15; done
+      - name: Atualizar o site e fechar o pedido
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RES: ${{ steps.remover.outputs.resultado }}
+        run: |
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
+          gh issue close "${{ github.event.issue.number }}" --repo "${{ github.repository }}" --comment "Feito: $RES. O Hub atualiza em 1 a 2 minutos."
