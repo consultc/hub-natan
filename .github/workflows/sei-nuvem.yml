@@ -49,7 +49,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TITULO: ${{ steps.rodar.outputs.aviso }}
-        run: gh issue create --repo "${{ github.repository }}" --title "$TITULO" --body "Abra o Hub para ver o que mudou: https://consultc.github.io/hub-natan/#/sei"
+        run: |
+          gh issue create --repo "${{ github.repository }}" --title "$TITULO" --body "Abra o Hub para ver o que mudou: https://consultc.github.io/hub-natan/#/sei"
 
   remover:
     # Só aceita pedido aberto pela conta dona do repositório (o botão "Remover monitoramento" do Hub).
