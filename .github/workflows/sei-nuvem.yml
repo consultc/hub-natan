@@ -1,9 +1,8 @@
 name: Consulta SEI-RJ (nuvem)
 
-# Seg a sex às 17:30 de Brasília (20:30 UTC). O GitHub pode atrasar alguns minutos.
+# Horário automático DESLIGADO em 03/12/2026: o SEI-RJ não responde aos servidores do GitHub (EUA).
+# Para religar quando houver saída pelo Brasil: schedule -> cron "30 20 * * 1-5" (17:30 de Brasília).
 on:
-  schedule:
-    - cron: "30 20 * * 1-5"
   workflow_dispatch:
   issues:
     types: [opened]
